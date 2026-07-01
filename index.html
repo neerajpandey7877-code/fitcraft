@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitCraft AI - Ultimate Fitness Tools</title>
+    <style>
+        :root {
+            --primary: #2a9d8f;
+            --secondary: #e76f51;
+            --dark: #121212;
+            --card-bg: #1e1e1e;
+            --text: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+        /* Sidebar Design */
+        .sidebar {
+            width: 250px;
+            background: var(--card-bg);
+            height: 100vh;
+            position: fixed;
+            border-right: 1px solid #333;
+            padding-top: 20px;
+        }
+        .sidebar h2 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+        .sidebar button {
+            width: 90%;
+            display: block;
+            margin: 10px auto;
+            padding: 12px;
+            background: transparent;
+            color: var(--text);
+            border: none;
+            text-align: left;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+        .sidebar button:hover, .sidebar button.active {
+            background: var(--primary);
+            color: #white;
+            font-weight: bold;
+        }
+        /* Main Content Container */
+        .main-content {
+            margin-left: 270px;
+            padding: 40px;
+            width: calc(100% - 270px);
+        }
+        .tool-section {
+            display: none;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.3);
+            max-width: 600px;
+            animation: fadeIn 0.5s ease;
+        }
+        .tool-section.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 { color: var(--primary); margin-top: 0; }
+        label { display: block; margin: 15px 0 5px; font-weight: 600; color: #bbb; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #2b2b2b;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        input:focus, select:focus { border-color: var(--primary); outline: none; }
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+        .btn-submit:hover { background: #f4a261; }
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(42, 157, 143, 0.1);
+            border-left: 6px solid var(--primary);
+            border-radius: 6px;
+            display: none;
+        }
+        .result-box h3 { margin-top: 0; color: var(--primary); }
+        ul { padding-left: 20px; }
+        li { margin-bottom: 8px; color: #ddd; }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Menu -->
+    <div class="sidebar">
+        <h2>FitCraft AI</h2>
+        <button class="active" onclick="switchTool('diet-tool', this)">1. AI डाइट प्लानर</button>
+        <button onclick="switchTool('bmi-tool', this)">2. BMI कैलकुलेटर</button>
+        <button onclick="switchTool('water-tool', this)">3. वाटर ट्रैकर</button>
+        <button onclick="switchTool('weight-tool', this)">4. आइडियल वेट चेक</button>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        
+        <!-- 1. DIET PLANNER TOOL -->
+        <div id="diet-tool" class="tool-section active">
+            <h1>Smart AI Diet & Calorie Planner</h1>
+            <p style="color: #aaa;">अपनी बॉडी के हिसाब से परफेक्ट कैलोरी और शाकाहारी/मांसाहारी डाइट चार्ट जानें।</p>
+            
+            <label>आपका लक्ष्य (Your Goal):</label>
+            <select id="goal">
+                <option value="gain">वजन बढ़ाना (Weight Gain)</option>
+                <option value="loss">वजन घटाना (Weight Loss)</option>
+                <option value="maintain">फिट रहना (Maintain Fitness)</option>
+            </select>
+
+            <label>वर्तमान वजन (Weight in kg):</label>
+            <input type="number" id="diet-weight" placeholder="उदा. 52">
+
+            <label>आहार का प्रकार (Diet Type):</label>
+            <select id="dietType">
+                <option value="veg">शुद्ध शाकाहारी (Strict Vegetarian)</option>
+                <option value="nonveg">मांसाहारी (Non-Vegetarian)</option>
+            </select>
+
+            <button class="btn-submit" onclick="generateDietPlan()">Get Custom Diet Plan</button>
+
+            <div id="diet-result" class="result-box">
+                <h3>आपका कस्टमाइज्ड हेल्थ प्लान:</h3>
+                <p id="calories-info"></p>
+                <p><strong>आपके लिए बेस्ट डाइट टिप्स:</strong></p>
+                <ul id="tips-list"></ul>
+            </div>
+        </div>
+
+        <!-- 2. BMI CALCULATOR -->
+        <div id="bmi-tool" class="tool-section">
+            <h1>BMI (Body Mass Index) Calculator</h1>
+            <p style="color: #aaa;">चेक करें कि आप अंडरवेट हैं, फिट हैं या आपका वजन ज्यादा है।</p>
+            
+            <label>वजन (Weight in kg):</label>
+            <input type="number" id="bmi-weight" placeholder="उदा. 60">
+
+            <label>लंबाई (Height in cm):</label>
+            <input type="number" id="bmi-height" placeholder="उदा. 162 (5 फीट 4 इंच लगभग 162cm है)">
+
+            <button class="btn-submit" onclick="calculateBMI()">Check BMI Status</button>
+
+            <div id="bmi-result" class="result-box">
+                <h3>आपका BMI स्कोर: <span id="bmi-score"></span></h3>
+                <p id="bmi-status" style="font-weight: bold;"></p>
+                <p id="bmi-advice"></p>
+            </div>
+        </div>
+
+        <!-- 3. WATER INTAKE TRACKER -->
+        <div id="water-tool" class="tool-section">
+            <h1>Daily Water Intake Calculator</h1>
+            <p style="color: #aaa;">जानिए आपके शरीर को दिनभर में कितने लीटर पानी की असली जरूरत है।</p>
+            
+            <label>आपका वजन (Weight in kg):</label>
+            <input type="number" id="water-weight" placeholder="उदा. 55">
+
+            <button class="btn-submit" onclick="calculateWater()">Calculate Water Needed</button>
+
+            <div id="water-result" class="result-box">
+                <h3>पानी की दैनिक जरूरत:</h3>
+                <p id="water-info" style="font-size: 18px;"></p>
+                <p>💡 <strong>टिप:</strong> पर्याप्त पानी पीने से स्किन ग्लो करती है और डाइजेशन सही रहता है।</p>
+            </div>
+        </div>
+
+        <!-- 4. IDEAL WEIGHT CHECKER -->
+        <div id="weight-tool" class="tool-section">
+            <h1>Ideal Body Weight Checker</h1>
+            <p style="color: #aaa;">साइंस के मुताबिक आपकी हाइट के हिसाब से आपका परफेक्ट वजन कितना होना चाहिए?</p>
+            
+            <label>आपकी हाइट चुनिए:</label>
+            <select id="ideal-height">
+                <option value="162">5 फीट 4 इंच (5'4")</option>
+                <option value="152">5 फीट 0 इंच</option>
+                <option value="157">5 फीट 2 इंच</option>
+                <option value="167">5 फीट 6 इंच</option>
+                <option value="172">5 फीट 8 इंच</option>
+                <option value="182">6 फीट</option>
+            </select>
+
+            <button class="btn-submit" onclick="calculateIdealWeight()">Find My Ideal Weight</button>
+
+            <div id="weight-result" class="result-box">
+                <h3>आपका परफेक्ट वजन रेंज:</h3>
+                <p id="weight-info" style="font-size: 18px; color: var(--primary); font-weight: bold;"></p>
+                <p>अगर आपका वजन इस रेंज के बीच में है, तो आप एकदम परफेक्ट और हेल्दी हैं!</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIC FOR TOOLS -->
+    <script>
+        // मेनू बदलने का फंक्शन
+        function switchTool(toolId, btn) {
+            let sections = document.querySelectorAll('.tool-section');
+            sections.forEach(sec => sec.classList.remove('active'));
+            
+            let buttons = document.querySelectorAll('.sidebar button');
+            buttons.forEach(b => b.classList.remove('active'));
+
+            document.getElementById(toolId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // 1. डाइट प्लानर लॉजिक
+        function generateDietPlan() {
+            let goal = document.getElementById('goal').value;
+            let weight = parseFloat(document.getElementById('diet-weight').value);
+            let diet = document.getElementById('dietType').value;
+            
+            if(!weight) { alert("कृपया वजन भरें!"); return; }
+            let bmr = weight * 24 * 1.2;
+            let targetCalories = Math.round(bmr);
+            let tips = [];
+
+            if(goal === "gain") {
+                targetCalories += 500;
+                if(diet === "veg") {
+                    tips = [
+                        "रोज सुबह फुल-फैट दूध, 2 केले और पीनट बटर का हाई-कैलोरी शेक पिएं।",
+                        "डाइट में पनीर, भारी दालें, आलू और सोयाबीन शामिल करें।",
+                        "दिन में 5-6 बार मील लें (हर 3 घंटे में कुछ खाएं)।"
+                    ];
+                } else {
+                    tips = ["अंडे, चिकन, उबले आलू और नट्स का सेवन बढ़ाएं।"];
+                }
+            } else if(goal === "loss") {
+                targetCalories -= 400;
+                tips = ["फास्ट फूड और चीनी पूरी तरह बंद करें।", "सलाद, ओट्स और हरी सब्जियां ज्यादा खाएं।"];
+            } else {
+                tips = ["संतुलित आहार लें और रोजाना ३० मिनट वॉक या एक्सरसाइज करें।"];
+            }
+
+            document.getElementById('calories-info').innerHTML = `आपको रोज़ाना लगभग <strong>${targetCalories} कैलोरी</strong> की जरूरत है।`;
+            let listHtml = "";
+            tips.forEach(t => listHtml += `<li>${t}</li>`);
+            document.getElementById('tips-list').innerHTML = listHtml;
+            document.getElementById('diet-result').style.display = "block";
+        }
+
+        // 2. BMI कैलकुलेटर लॉजिक
+        function calculateBMI() {
+            let w = parseFloat(document.getElementById('bmi-weight').value);
+            let h = parseFloat(document.getElementById('bmi-height').value) / 100; // cm to meters
+            
+            if(!w || !h) { alert("कृपया वजन और लंबाई दोनों भरें!"); return; }
+            let bmi = (w / (h * h)).toFixed(1);
+            document.getElementById('bmi-score').innerText = bmi;
+            
+            let status = "";
+            let advice = "";
+            if(bmi < 18.5) {
+                status = "अंडरवेट (Underweight) ⚠️";
+                advice = "आपको अपनी डाइट में कैलोरी और प्रोटीन बढ़ाकर वजन थोड़ा बढ़ाने की जरूरत है।";
+            } else if(bmi >= 18.5 && bmi <= 24.9) {
+                status = "बिल्कुल फिट (Normal) ✅";
+                advice = "बधाई हो! आपका वजन आपकी लंबाई के हिसाब से एकदम परफेक्ट है। इसे बनाए रखें।";
+            } else {
+                status = "ओवरवेट (Overweight) ⚠️";
+                advice = "आपका वजन थोड़ा ज्यादा है। मीठा कम करें और रोज थोड़ा वर्कआउट शुरू करें।";
+            }
+            
+            document.getElementById('bmi-status').innerText = status;
+            document.getElementById('bmi-advice').innerText = advice;
+            document.getElementById('bmi-result').style.display = "block";
+        }
+
+        // 3. वाटर कैलकुलेटर लॉजिक
+        function calculateWater() {
+            let w = parseFloat(document.getElementById('water-weight').value);
+            if(!w) { alert("कृपया वजन भरें!"); return; }
+            let liters = (w * 0.033).toFixed(1);
+            document.getElementById('water-info').innerHTML = `आपके शरीर के लिए रोज़ कम से कम <strong>${liters} लीटर</strong> (लगभग ${Math.round(liters*4)} गिलास) पानी पीना ज़रूरी है।`;
+            document.getElementById('water-result').style.display = "block";
+        }
+
+        // 4. आइडियल वेट लॉजिक
+        function calculateIdealWeight() {
+            let h = parseInt(document.getElementById('ideal-height').value);
+            // देविन फार्मूला के आधार पर रफ़ रेंज
+            let minWeight = Math.round(18.5 * ((h/100)*(h/100)));
+            let maxWeight = Math.round(24.9 * ((h/100)*(h/100)));
+            
+            document.getElementById('weight-info').innerText = `${minWeight} kg से ${maxWeight} kg के बीच`;
+            document.getElementById('weight-result').style.display = "block";
+        }
+    </script>
+</body>
+</html>
